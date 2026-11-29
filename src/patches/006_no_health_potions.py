@@ -9,6 +9,10 @@ before. Tables that drop every entry (negative Picks) just lose it.
 Shops don't sell health potions: every vendor's stock columns for them in misc.txt are emptied.
 Heroes have permanent potions instead (131_potions.py, docs/potions.md), and the Town
 Portal scroll that ends each stop still comes from the plugin.
+
+Sparkly chests (and some other chests) add 2 healing and 2 mana potions by the game's own chest
+code, outside the loot tables (seen in the Flayer Dungeon, 2026-11-28). So healing and mana potions
+are also marked as never made by the game ("spawnable" 0 in misc.txt).
 """
 
 HEALTH = {"hp1", "hp2", "hp3", "hp4", "hp5"}
@@ -39,7 +43,10 @@ def patch(t):
 
     misc = t.table("misc")
     vendor_columns = [c for c in misc.columns if (c.endswith("Min") or c.endswith("Max")) and not c.startswith("TMog")]
+    never_made = HEALTH | {"mp1", "mp2", "mp3", "mp4", "mp5"}
     for row in misc.rows:
+        if row.get("code") in never_made:
+            row["spawnable"] = "0"
         if row.get("code") in HEALTH:
             for c in vendor_columns:
                 row[c] = ""
